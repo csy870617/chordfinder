@@ -1,5 +1,5 @@
 // 상태 변수
-let state = {
+const state = {
     instrument: 'guitar',
     root: 'C',
     type: 'major',
@@ -19,7 +19,11 @@ const nutElement = document.getElementById('nut');
 const chordNameDisplay = document.getElementById('chord-name-display');
 const chordNotesDisplay = document.getElementById('chord-notes');
 const chordSoundingDisplay = document.getElementById('chord-sounding');
-const optionsSummary = document.getElementById('options-summary');
+const capoMinus = document.getElementById('capo-minus');
+const capoPlus = document.getElementById('capo-plus');
+const capoValue = document.getElementById('capo-value');
+const leftyToggle = document.getElementById('lefty-toggle');
+const fretboardSvg = document.getElementById('fretboard');
 const playBtn = document.getElementById('play-btn');
 const prevPosBtn = document.getElementById('prev-pos-btn');
 const nextPosBtn = document.getElementById('next-pos-btn');
@@ -32,19 +36,45 @@ let currentChordData = null;
 let currentPositions = [];
 let audioCtx = null;
 let masterBus = null;
+let lastStrum = null;
+
+const MAX_CAPO = 12;
+const SETTINGS_KEY = 'chordfinder-settings';
 
 // 초기화
 document.addEventListener('DOMContentLoaded', () => {
     setupTheme();
-    setupInstrumentTabs();
-    setupRootButtons();
-    setupTypeButtons();
+    loadSettings();
+    setupChoiceButtons();
     setupCapoControls();
-    setupToggles();
     setupPositionNavigation();
     playBtn.addEventListener('click', playChord);
     updateChord();
 });
+
+// 마지막으로 쓰던 악기·코드·카포·표시 설정 복원 (잘못된 값은 무시하고 기본값 사용)
+function loadSettings() {
+    let saved;
+    try {
+        saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    } catch (e) { /* 저장소를 쓸 수 없거나 값이 깨진 경우 */ }
+    if (!saved || typeof saved !== 'object') return;
+
+    if (Object.keys(instrumentData).includes(saved.instrument)) state.instrument = saved.instrument;
+    if (noteNames.includes(saved.root)) state.root = saved.root;
+    if (Object.keys(chordNotes).includes(saved.type)) state.type = saved.type;
+    if (Number.isInteger(saved.capo) && saved.capo >= 0 && saved.capo <= MAX_CAPO) state.capo = saved.capo;
+    if (typeof saved.lefty === 'boolean') state.lefty = saved.lefty;
+    if (typeof saved.showNotes === 'boolean') state.showNotes = saved.showNotes;
+}
+
+function saveSettings() {
+    const { instrument, root, type, capo, lefty, showNotes } = state;
+    try {
+        localStorage.setItem(SETTINGS_KEY,
+            JSON.stringify({ instrument, root, type, capo, lefty, showNotes }));
+    } catch (e) { /* 저장 불가 시 무시 */ }
+}
 
 // 테마 설정 (자동 → 라이트 → 다크 순환, 선택값 저장)
 function setupTheme() {
@@ -98,142 +128,87 @@ function setupTheme() {
     }
 }
 
-// 악기 탭 설정
-function setupInstrumentTabs() {
-    const tabs = document.querySelectorAll('.tab-btn');
-    tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            tabs.forEach(t => {
-                t.classList.remove('active');
-                t.setAttribute('aria-pressed', 'false');
-            });
-            tab.classList.add('active');
-            tab.setAttribute('aria-pressed', 'true');
-            state.instrument = tab.dataset.instrument;
-            state.currentPosition = 0;
-            updateChord();
-        });
+// 악기·루트음·코드 타입·표시 방식·왼손잡이 버튼 설정
+function setupChoiceButtons() {
+    onClickAll('.tab-btn', btn => selectChord({ instrument: btn.dataset.instrument }));
+    onClickAll('.root-btn', btn => selectChord({ root: btn.dataset.root }));
+    onClickAll('.type-btn', btn => selectChord({ type: btn.dataset.type }));
+    onClickAll('.label-btn', btn => {
+        state.showNotes = btn.dataset.labels === 'notes';
+        updateChord();
     });
-}
-
-// 루트음 버튼 설정
-function setupRootButtons() {
-    const rootBtns = document.querySelectorAll('.root-btn');
-    rootBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            rootBtns.forEach(b => {
-                b.classList.remove('active');
-                b.setAttribute('aria-pressed', 'false');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-pressed', 'true');
-            state.root = btn.dataset.root;
-            state.currentPosition = 0;
-            updateChord();
-        });
-    });
-}
-
-// 코드 타입 버튼 설정
-function setupTypeButtons() {
-    const typeBtns = document.querySelectorAll('.type-btn');
-    typeBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            typeBtns.forEach(b => {
-                b.classList.remove('active');
-                b.setAttribute('aria-pressed', 'false');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-pressed', 'true');
-            state.type = btn.dataset.type;
-            state.currentPosition = 0;
-            updateChord();
-        });
-    });
-}
-
-// 카포 컨트롤 설정
-function setupCapoControls() {
-    const capoMinus = document.getElementById('capo-minus');
-    const capoPlus = document.getElementById('capo-plus');
-    const capoValue = document.getElementById('capo-value');
-
-    capoMinus.addEventListener('click', () => {
-        if (state.capo > 0) {
-            state.capo--;
-            capoValue.textContent = state.capo;
-            updateOptionsSummary();
-            updateChord();
-        }
-    });
-
-    capoPlus.addEventListener('click', () => {
-        if (state.capo < 12) {
-            state.capo++;
-            capoValue.textContent = state.capo;
-            updateOptionsSummary();
-            updateChord();
-        }
-    });
-}
-
-// 옵션 패널이 접혀 있어도 현재 설정을 알 수 있도록 요약 표시
-function updateOptionsSummary() {
-    if (!optionsSummary) return;
-    optionsSummary.textContent = [
-        `카포 ${state.capo}`,
-        state.showNotes ? '음이름' : '손가락 번호',
-        state.lefty ? '왼손' : '오른손'
-    ].join(' · ');
-}
-
-// 토글 설정
-function setupToggles() {
-    const leftyToggle = document.getElementById('lefty-toggle');
-    const noteToggle = document.getElementById('note-toggle');
-
-    // 브라우저 뒤로가기 캐시(bfcache)가 체크박스를 복원할 수 있으므로
-    // 실제 DOM 값에서 상태를 동기화한 뒤 왼손잡이 클래스도 반영
-    state.lefty = leftyToggle.checked;
-    state.showNotes = noteToggle.checked;
-    fretboardGlass.classList.toggle('lefty', state.lefty);
-    updateOptionsSummary();
-
-    leftyToggle.addEventListener('change', (e) => {
-        state.lefty = e.target.checked;
-        fretboardGlass.classList.toggle('lefty', state.lefty);
-        updateOptionsSummary();
-    });
-
-    noteToggle.addEventListener('change', (e) => {
-        state.showNotes = e.target.checked;
-        updateOptionsSummary();
+    leftyToggle.addEventListener('click', () => {
+        state.lefty = !state.lefty;
         updateChord();
     });
 }
 
-// 포지션 네비게이션 설정
-function setupPositionNavigation() {
-    prevPosBtn.addEventListener('click', () => {
-        if (state.currentPosition > 0) {
-            state.currentPosition--;
-            updateChord();
-        }
+function onClickAll(selector, handler) {
+    document.querySelectorAll(selector).forEach(btn => {
+        btn.addEventListener('click', () => handler(btn));
     });
+}
 
-    nextPosBtn.addEventListener('click', () => {
-        if (state.currentPosition < currentPositions.length - 1) {
-            state.currentPosition++;
-            updateChord();
-        }
-    });
+// 다른 코드를 고르면 첫 포지션부터 표시
+function selectChord(changes) {
+    Object.assign(state, changes);
+    state.currentPosition = 0;
+    updateChord();
+}
+
+// 카포 컨트롤 설정
+function setupCapoControls() {
+    const changeCapo = (step) => {
+        const next = state.capo + step;
+        if (next < 0 || next > MAX_CAPO) return;
+        state.capo = next;
+        updateChord();
+    };
+    capoMinus.addEventListener('click', () => changeCapo(-1));
+    capoPlus.addEventListener('click', () => changeCapo(1));
+}
+
+// 모든 버튼의 선택 표시를 현재 상태에 맞춤
+function syncControls() {
+    const sync = (selector, isActive) => {
+        document.querySelectorAll(selector).forEach(btn => setPressed(btn, isActive(btn)));
+    };
+    sync('.tab-btn', btn => btn.dataset.instrument === state.instrument);
+    sync('.root-btn', btn => btn.dataset.root === state.root);
+    sync('.type-btn', btn => btn.dataset.type === state.type);
+    sync('.label-btn', btn => (btn.dataset.labels === 'notes') === state.showNotes);
+    setPressed(leftyToggle, state.lefty);
+    fretboardGlass.classList.toggle('lefty', state.lefty);
+
+    capoValue.textContent = state.capo;
+    // disabled로 바꾸면 키보드 포커스를 잃으므로 aria-disabled로 한계만 표시
+    capoMinus.setAttribute('aria-disabled', String(state.capo === 0));
+    capoPlus.setAttribute('aria-disabled', String(state.capo === MAX_CAPO));
+}
+
+function setPressed(btn, isActive) {
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+}
+
+// 포지션 네비게이션 설정 (마지막 다음은 처음으로 순환)
+function setupPositionNavigation() {
+    const move = (step) => {
+        const total = currentPositions.length;
+        if (total < 2) return;
+        state.currentPosition = (state.currentPosition + step + total) % total;
+        updateChord();
+    };
+    prevPosBtn.addEventListener('click', () => move(-1));
+    nextPosBtn.addEventListener('click', () => move(1));
 }
 
 // 코드 업데이트
 function updateChord() {
     const { instrument, root, type } = state;
 
-    if (typeof instrumentData === 'undefined') return;
+    syncControls();
+    saveSettings();
 
     const instConfig = instrumentData[instrument];
     const chordData = instConfig.chords[root] && instConfig.chords[root][type];
@@ -260,27 +235,26 @@ function updateChord() {
 
     currentChordData = currentPositions[state.currentPosition];
 
-    // 코드명 표시 (카포 적용 시 실제 울리는 코드는 별도 줄에 표시)
+    // 코드명 표시 (카포 적용 시 실제 울리는 코드도 옆에 표시)
     const typeName = formatTypeName(type);
     chordNameDisplay.textContent = `${root} ${typeName}`;
     updateSoundingInfo(root, typeName);
 
     // 구성음 표시 (카포 적용 시 실제 울리는 구성음도 표시)
-    if (typeof getChordNoteNames === 'function') {
-        const notes = getChordNoteNames(root, type);
-        if (state.capo > 0) {
-            const soundingNotes = notes.map(n => {
-                return noteNames[(noteNames.indexOf(n) + state.capo) % 12];
-            });
-            chordNotesDisplay.textContent = `${notes.join(' - ')} → ${soundingNotes.join(' - ')}`;
-        } else {
-            chordNotesDisplay.textContent = notes.join(' - ');
-        }
+    const notes = getChordNoteNames(root, type);
+    let notesText = notes.join(' ');
+    if (state.capo > 0) {
+        const soundingNotes = notes.map(n => noteNames[(noteNames.indexOf(n) + state.capo) % 12]);
+        notesText += ` → ${soundingNotes.join(' ')}`;
     }
+    chordNotesDisplay.textContent = notesText;
 
     // 프렛보드 그리기
     clearBoard();
     drawBoard(instrument, instConfig, currentChordData);
+    // 화면을 볼 수 없는 사용자를 위해 줄 순서대로 프렛을 읽어 줌
+    const fretText = currentChordData.frets.map(f => f === -1 ? '뮤트' : f === 0 ? '개방' : `${f}프렛`);
+    fretboardSvg.setAttribute('aria-label', `${root} ${typeName} 운지, 낮은 줄부터: ${fretText.join(', ')}`);
 
     // 포지션 네비게이션 업데이트
     updatePositionNav();
@@ -291,10 +265,9 @@ function updateChord() {
 
 // 카포 사용 시 실제로 울리는 코드 안내 (카포 0이면 숨김)
 function updateSoundingInfo(root, typeName) {
-    if (!chordSoundingDisplay) return;
     if (state.capo > 0) {
         const soundingRoot = noteNames[(noteNames.indexOf(root) + state.capo) % 12];
-        chordSoundingDisplay.textContent = `카포 ${state.capo} · 실음 ${soundingRoot} ${typeName}`;
+        chordSoundingDisplay.textContent = `실음 ${soundingRoot} ${typeName}`;
         chordSoundingDisplay.hidden = false;
     } else {
         chordSoundingDisplay.textContent = '';
@@ -309,8 +282,9 @@ function updatePositionNav() {
 
     positionLabel.textContent = `포지션 ${current}/${total}`;
 
-    prevPosBtn.disabled = state.currentPosition === 0;
-    nextPosBtn.disabled = state.currentPosition >= total - 1;
+    // 포지션이 하나뿐이면 누를 일이 없는 화살표를 숨김 (자리는 유지)
+    prevPosBtn.classList.toggle('is-hidden', total < 2);
+    nextPosBtn.classList.toggle('is-hidden', total < 2);
 }
 
 // 코드 타입명 포맷
@@ -358,17 +332,14 @@ function drawBoard(instrument, instConfig, data) {
 
     // 시작 프렛 계산
     const activeFrets = data.frets.filter(f => f > 0);
-    const minFret = activeFrets.length > 0 ? Math.min(...activeFrets) : 1;
     const maxFret = activeFrets.length > 0 ? Math.max(...activeFrets) : 1;
-    // 창(5프렛)에 폭이 다 안 들어올 만큼 넓게 벌어진 경우, 가장 높은 프렛이
-    // 항상 보이도록 고정한다 (minFret을 기준으로 삼으면 반대로 높은 프렛이
-    // 창 밖으로 밀려나 아예 그려지지 않는 경우가 생길 수 있었음)
+    // 5프렛 창 안에 가장 높은 프렛이 항상 들어오도록 시작 위치를 정함
     const startFret = Math.max(1, maxFret - 4);
 
     // 너트 표시
     nutElement.setAttribute("visibility", startFret === 1 ? "visible" : "hidden");
 
-    // 프렛 마커 (3, 5, 7, 9, 12, 15 프렛)
+    // 프렛 마커
     const markerFrets = [3, 5, 7, 9, 12, 15, 17, 19, 21];
     markerFrets.forEach(fret => {
         const relativeFret = fret - startFret + 1;
@@ -406,6 +377,9 @@ function drawBoard(instrument, instConfig, data) {
     // 튜닝 기준 음이름
     const tuning = instConfig.tuning;
 
+    // 점에 표시되는 음이름은 카포가 반영된 실음이므로 루트 강조도 실음 루트와 비교
+    const soundingRoot = noteNames[(noteNames.indexOf(state.root) + state.capo) % 12];
+
     // 손가락 위치
     data.frets.forEach((fret, idx) => {
         if (idx >= stringCount) return;
@@ -429,19 +403,14 @@ function drawBoard(instrument, instConfig, data) {
             t.textContent = 'X';
         } else if (fret === 0) {
             // 개방현
-            drawCircle(x, 15, false, '', playedNote);
+            drawCircle(x, 15, false, '', playedNote, playedNote === soundingRoot);
         } else {
             // 프렛 누름
             const relativeFret = fret - startFret + 1;
             if (relativeFret >= 1 && relativeFret <= 5) {
                 const y = 30 + (relativeFret * 40) - 20;
 
-                // 루트음 확인 (점에 표시되는 음이름은 카포가 반영된 실음이므로
-                // 루트 강조도 실음 루트와 비교해야 일치함)
-                const soundingRoot = noteNames[(noteNames.indexOf(state.root) + state.capo) % 12];
-                const isRoot = playedNote === soundingRoot;
-
-                drawCircle(x, y, true, finger, playedNote, isRoot);
+                drawCircle(x, y, true, finger, playedNote, playedNote === soundingRoot);
             }
         }
     });
@@ -475,16 +444,15 @@ function drawCircle(x, y, isFilled, fingerNum, noteName, isRoot = false) {
     } else {
         // 개방현
         createSVG('circle', {
-            cx: x, cy: y, r: 7,
-            class: 'finger-dot open'
+            cx: x, cy: y, r: 10,
+            class: isRoot ? 'finger-dot open root' : 'finger-dot open'
         }, group);
 
         if (state.showNotes && noteName) {
             const text = createSVG('text', {
-                x: x, y: y + 4,
+                x: x, y: y + 3.5,
                 'text-anchor': 'middle',
-                class: 'note-name-text open',
-                'font-size': '8px'
+                class: isRoot ? 'note-name-text open root' : 'note-name-text open'
             }, group);
             text.textContent = noteName;
         }
@@ -495,30 +463,16 @@ function drawCircle(x, y, isFilled, fingerNum, noteName, isRoot = false) {
 function updateRelatedChords() {
     relatedGrid.innerHTML = '';
 
-    const relatedTypes = getRelatedChords(state.root, state.type);
-    
-    relatedTypes.forEach(rel => {
+    getRelatedChords(state.root, state.type).forEach((rel, index) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'related-chord-btn';
         btn.innerHTML = `${rel.root}${rel.suffix}<span class="chord-label">${rel.label}</span>`;
         btn.addEventListener('click', () => {
-            // 루트음 변경
-            document.querySelectorAll('.root-btn').forEach(b => {
-                const isActive = b.dataset.root === rel.root;
-                b.classList.toggle('active', isActive);
-                b.setAttribute('aria-pressed', String(isActive));
-            });
-            // 타입 변경
-            document.querySelectorAll('.type-btn').forEach(b => {
-                const isActive = b.dataset.type === rel.type;
-                b.classList.toggle('active', isActive);
-                b.setAttribute('aria-pressed', String(isActive));
-            });
-            state.root = rel.root;
-            state.type = rel.type;
-            state.currentPosition = 0;
-            updateChord();
+            selectChord({ root: rel.root, type: rel.type });
+            // 목록이 새로 그려지므로 키보드 포커스를 같은 자리에 되돌림
+            const buttons = relatedGrid.children;
+            buttons[Math.min(index, buttons.length - 1)].focus({ preventScroll: true });
         });
         relatedGrid.appendChild(btn);
     });
@@ -531,7 +485,7 @@ function getRelatedChords(root, type) {
 
     // 평행조 (메이저 ↔ 마이너)
     if (type === 'major') {
-        const minorRoot = noteNames[(rootIndex + 9) % 12]; // 단6도 아래 = 관계 단조
+        const minorRoot = noteNames[(rootIndex + 9) % 12]; // 단3도 아래 = 관계 단조
         related.push({ root: minorRoot, type: 'minor', suffix: 'm', label: '관계단조' });
     } else if (type === 'minor') {
         const majorRoot = noteNames[(rootIndex + 3) % 12]; // 단3도 위 = 관계 장조
@@ -540,7 +494,7 @@ function getRelatedChords(root, type) {
 
     // 같은 루트의 다른 코드
     if (type === 'major') {
-        related.push({ root, type: '7', suffix: '7', label: '도미넌트' });
+        related.push({ root, type: '7', suffix: '7', label: '도미넌트7' });
         related.push({ root, type: 'maj7', suffix: 'M7', label: '메이저7' });
     } else if (type === 'minor') {
         related.push({ root, type: 'm7', suffix: 'm7', label: '마이너7' });
@@ -551,11 +505,11 @@ function getRelatedChords(root, type) {
     const fifthRoot = noteNames[(rootIndex + 7) % 12];
     
     related.push({ root: fourthRoot, type: type === 'minor' ? 'minor' : 'major', 
-                   suffix: type === 'minor' ? 'm' : '', label: 'IV (서브도미넌트)' });
+                   suffix: type === 'minor' ? 'm' : '', label: '4도' });
     related.push({ root: fifthRoot, type: type === 'minor' ? 'minor' : 'major', 
-                   suffix: type === 'minor' ? 'm' : '', label: 'V (도미넌트)' });
+                   suffix: type === 'minor' ? 'm' : '', label: '5도' });
 
-    return related.slice(0, 4); // 최대 4개
+    return related;
 }
 
 // 코드 재생
@@ -584,11 +538,18 @@ function playChord() {
         const frets = currentChordData.frets;
         let delay = 0;
 
+        // 이전 스트럼의 여운을 빠르게 줄여 코드끼리 소리가 섞이지 않게 함
+        const now = audioCtx.currentTime;
+        if (lastStrum) lastStrum.gain.setTargetAtTime(0, now, 0.03);
+        const strumGain = audioCtx.createGain();
+        strumGain.connect(getMasterBus());
+        lastStrum = strumGain;
+
         frets.forEach((fret, index) => {
             if (fret !== -1) {
                 const actualFret = fret + state.capo;
                 const frequency = baseFreqs[index] * Math.pow(2, actualFret / 12);
-                playTone(frequency, audioCtx.currentTime + delay);
+                playTone(frequency, now + delay, strumGain);
                 delay += 0.04;
             }
         });
@@ -606,7 +567,7 @@ function playChord() {
 }
 
 // 톤 재생
-function playTone(freq, startTime) {
+function playTone(freq, startTime, output) {
     const osc = audioCtx.createOscillator();
     const gainNode = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
@@ -626,7 +587,7 @@ function playTone(freq, startTime) {
 
     osc.connect(filter);
     filter.connect(gainNode);
-    gainNode.connect(getMasterBus());
+    gainNode.connect(output);
 
     osc.start(startTime);
     osc.stop(startTime + 2);
@@ -659,7 +620,7 @@ function clearBoard() {
     stringsGroup.innerHTML = '';
     fingerGroup.innerHTML = '';
     fretNumGroup.innerHTML = '';
-    if (fretMarkersGroup) fretMarkersGroup.innerHTML = '';
+    fretMarkersGroup.innerHTML = '';
 }
 
 // SVG 요소 생성

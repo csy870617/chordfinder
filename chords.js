@@ -59,7 +59,7 @@ const instrumentData = {
                     { frets: [9, 11, 11, 9, 9, 9], fingers: [1, 3, 4, 1, 1, 1], position: 9 }
                 ],
                 "7": [
-                    { frets: [-1, 4, 3, 4, 2, 1], fingers: [0, 3, 2, 4, 1, 1], position: 1 }
+                    { frets: [-1, 4, 3, 4, 2, -1], fingers: [0, 3, 2, 4, 1, 0], position: 1 }
                 ],
                 "m7": [
                     { frets: [-1, 4, 6, 4, 5, 4], fingers: [0, 1, 3, 1, 2, 1], position: 4 }
@@ -83,7 +83,7 @@ const instrumentData = {
                     { frets: [-1, 4, 3, 1, 4, 1], fingers: [0, 3, 2, 1, 4, 1], position: 1 }
                 ],
                 "6": [
-                    { frets: [-1, 4, 3, 3, 2, 1], fingers: [0, 4, 2, 3, 1, 1], position: 1 }
+                    { frets: [-1, 4, 3, 3, 2, 1], fingers: [0, 4, 3, 3, 2, 1], position: 1 }
                 ],
                 "9": [
                     { frets: [9, 11, 9, 10, 9, 11], fingers: [1, 3, 1, 2, 1, 4], position: 9 }
@@ -181,7 +181,7 @@ const instrumentData = {
                 ],
                 "7": [
                     { frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], position: 1 },
-                    { frets: [0, 2, 2, 1, 3, 0], fingers: [0, 1, 2, 1, 3, 0], position: 1 }
+                    { frets: [0, 2, 2, 1, 3, 0], fingers: [0, 2, 3, 1, 4, 0], position: 1 }
                 ],
                 "m7": [
                     { frets: [0, 2, 0, 0, 0, 0], fingers: [0, 2, 0, 0, 0, 0], position: 1 },
@@ -244,10 +244,10 @@ const instrumentData = {
                     { frets: [-1, -1, 3, 2, 2, 1], fingers: [0, 0, 4, 2, 3, 1], position: 1 }
                 ],
                 "add9": [
-                    { frets: [1, 3, 3, 2, 1, 3], fingers: [1, 2, 3, 1, 1, 4], position: 1 }
+                    { frets: [1, 3, 3, 2, 1, 3], fingers: [1, 3, 3, 2, 1, 4], position: 1 }
                 ],
                 "6": [
-                    { frets: [1, 3, 3, 2, 3, 1], fingers: [1, 2, 3, 1, 4, 1], position: 1 }
+                    { frets: [1, 3, 3, 2, 3, 1], fingers: [1, 3, 3, 2, 4, 1], position: 1 }
                 ],
                 "9": [
                     { frets: [1, 3, 1, 2, 1, 3], fingers: [1, 3, 1, 2, 1, 4], position: 1 }
@@ -283,10 +283,10 @@ const instrumentData = {
                     { frets: [2, -1, 4, 3, 3, 2], fingers: [1, 0, 4, 2, 3, 1], position: 2 }
                 ],
                 "add9": [
-                    { frets: [2, 4, 4, 3, 2, 4], fingers: [1, 2, 3, 1, 1, 4], position: 2 }
+                    { frets: [2, 4, 4, 3, 2, 4], fingers: [1, 3, 3, 2, 1, 4], position: 2 }
                 ],
                 "6": [
-                    { frets: [2, 4, 4, 3, 4, 2], fingers: [1, 2, 3, 1, 4, 1], position: 2 }
+                    { frets: [2, 4, 4, 3, 4, 2], fingers: [1, 3, 3, 2, 4, 1], position: 2 }
                 ],
                 "9": [
                     { frets: [2, 4, 2, 3, 2, 4], fingers: [1, 3, 1, 2, 1, 4], position: 2 }
@@ -324,13 +324,13 @@ const instrumentData = {
                     { frets: [3, 2, 1, 0, 0, 3], fingers: [3, 2, 1, 0, 0, 4], position: 1 }
                 ],
                 "add9": [
-                    { frets: [3, 2, 0, 2, 0, 3], fingers: [2, 1, 0, 3, 0, 4], position: 1 }
+                    { frets: [3, 2, 0, 2, 0, 3], fingers: [3, 1, 0, 2, 0, 4], position: 1 }
                 ],
                 "6": [
                     { frets: [3, 2, 0, 0, 0, 0], fingers: [2, 1, 0, 0, 0, 0], position: 1 }
                 ],
                 "9": [
-                    { frets: [3, 2, 0, 2, 0, 1], fingers: [3, 2, 0, 4, 0, 1], position: 1 }
+                    { frets: [3, 2, 0, 2, 0, 1], fingers: [4, 2, 0, 3, 0, 1], position: 1 }
                 ]
             },
             "G#": {
@@ -362,10 +362,10 @@ const instrumentData = {
                     { frets: [4, -1, 6, 5, 5, 4], fingers: [1, 0, 4, 2, 3, 1], position: 4 }
                 ],
                 "add9": [
-                    { frets: [4, 6, 6, 5, 4, 6], fingers: [1, 2, 3, 1, 1, 4], position: 4 }
+                    { frets: [4, 6, 6, 5, 4, 6], fingers: [1, 3, 3, 2, 1, 4], position: 4 }
                 ],
                 "6": [
-                    { frets: [4, 6, 6, 5, 6, 4], fingers: [1, 2, 3, 1, 4, 1], position: 4 }
+                    { frets: [4, 6, 6, 5, 6, 4], fingers: [1, 3, 3, 2, 4, 1], position: 4 }
                 ],
                 "9": [
                     { frets: [4, 6, 4, 5, 4, 6], fingers: [1, 3, 1, 2, 1, 4], position: 4 }
@@ -440,7 +440,7 @@ const instrumentData = {
                     { frets: [-1, 1, 2, 3, 2, -1], fingers: [0, 1, 2, 4, 3, 0], position: 1 }
                 ],
                 "aug": [
-                    { frets: [-1, 1, 4, 3, 3, 2], fingers: [0, 1, 4, 2, 3, 1], position: 1 }
+                    { frets: [-1, 1, 4, 3, 3, 2], fingers: [0, 1, 4, 3, 3, 2], position: 1 }
                 ],
                 "add9": [
                     { frets: [-1, 1, 3, 5, 3, 1], fingers: [0, 1, 2, 4, 3, 1], position: 1 }
@@ -481,7 +481,7 @@ const instrumentData = {
                     { frets: [-1, 2, 3, 4, 3, -1], fingers: [0, 1, 2, 4, 3, 0], position: 2 }
                 ],
                 "aug": [
-                    { frets: [-1, 2, 5, 4, 4, 3], fingers: [0, 1, 4, 2, 3, 1], position: 2 }
+                    { frets: [-1, 2, 5, 4, 4, 3], fingers: [0, 1, 4, 3, 3, 2], position: 2 }
                 ],
                 "add9": [
                     { frets: [-1, 2, 4, 6, 4, 2], fingers: [0, 1, 2, 4, 3, 1], position: 2 }
@@ -589,7 +589,7 @@ const instrumentData = {
                     { frets: [2, 2, 2, 3], fingers: [1, 1, 1, 2], position: 1 }
                 ],
                 "m7": [
-                    { frets: [2, 2, 1, 3], fingers: [2, 1, 1, 3], position: 1 }
+                    { frets: [2, 2, 1, 3], fingers: [2, 3, 1, 4], position: 1 }
                 ],
                 "maj7": [
                     { frets: [2, 2, 2, 4], fingers: [1, 1, 1, 3], position: 1 }
@@ -628,7 +628,7 @@ const instrumentData = {
                     { frets: [3, 3, 3, 4], fingers: [1, 1, 1, 2], position: 3 }
                 ],
                 "m7": [
-                    { frets: [3, 3, 2, 4], fingers: [2, 1, 1, 4], position: 1 }
+                    { frets: [3, 3, 2, 4], fingers: [2, 3, 1, 4], position: 1 }
                 ],
                 "maj7": [
                     { frets: [3, 3, 3, 5], fingers: [1, 1, 1, 3], position: 3 }
@@ -741,7 +741,7 @@ const instrumentData = {
                     { frets: [2, 1, 2, 0], fingers: [2, 1, 3, 0], position: 1 }
                 ],
                 "7": [
-                    { frets: [3, 4, 2, 1], fingers: [2, 3, 1, 1], position: 1 }
+                    { frets: [3, 4, 2, 1], fingers: [3, 4, 2, 1], position: 1 }
                 ],
                 "m7": [
                     { frets: [2, 4, 2, 4], fingers: [1, 3, 2, 4], position: 1 }

@@ -12,16 +12,14 @@
     --border-strong: #d2d8e0;
 
     --text: #1d232b;
-    --text-muted: #6b7484;
+    --text-muted: #596273;
 
-    --accent: #3b73d6;          /* calm blue */
-    --accent-hover: #2f60bd;
-    --accent-soft: rgba(59, 115, 214, 0.12);
+    --accent: #2f64c4;          /* calm blue */
+    --accent-hover: #2653a8;
+    --accent-soft: rgba(47, 100, 196, 0.12);
     --on-accent: #ffffff;
 
     /* Fretboard */
-    --board: #eef1f5;
-    --board-border: #e2e6ec;
     --fret-line: #c2c9d4;
     --string-line: #aeb6c2;
     --nut: #9aa3b2;
@@ -31,7 +29,6 @@
     --dot-root: var(--accent);  /* root note dot */
     --on-dot: #ffffff;
 
-    --shadow: 0 1px 3px rgba(20, 30, 50, 0.06), 0 6px 18px rgba(20, 30, 50, 0.06);
     --radius: 16px;
     --radius-sm: 10px;
 }
@@ -57,8 +54,6 @@
     --accent-soft: rgba(91, 141, 239, 0.16);
     --on-accent: #0f1218;
 
-    --board: #12161d;
-    --board-border: #262c35;
     --fret-line: #3c434f;
     --string-line: #4a5260;
     --nut: #5a6473;
@@ -68,225 +63,211 @@
     --dot-root: var(--accent);
     --on-dot: #11151c;
 
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Pretendard', 'Poppins', system-ui, -apple-system, sans-serif;
+    font-family: 'Pretendard Variable', 'Pretendard', system-ui, -apple-system, sans-serif;
+}
+
+[hidden] {
+    display: none !important;
 }
 
 body {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
     min-height: 100vh;
     min-height: 100dvh;
     background: var(--bg);
     color: var(--text);
-    padding: 24px 16px 48px;
+    padding: 10px 16px 24px;
     -webkit-font-smoothing: antialiased;
 }
 
 button {
     font: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+    cursor: pointer;
+    /* 카포·포지션을 연달아 누를 때 더블탭 확대 방지 */
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
 /* Keyboard focus ring (mouse/touch clicks don't show it) */
-button:focus-visible,
-summary:focus-visible,
-.toggle-switch input:focus-visible + .toggle-slider {
+button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
+/* One column on phones; result and controls sit side by side from 640px */
 .container {
-    background: var(--surface);
-    padding: 1.5rem;
-    border-radius: 24px;
+    display: grid;
+    gap: 10px;
     width: 100%;
     max-width: 440px;
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    margin: 0 auto;
+}
+
+.controls {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-width: 0;
 }
 
 /* ---------- Header ---------- */
 header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
 }
 
 header h1 {
-    font-size: 1.2rem;
+    margin-right: auto;
+    font-size: 1rem;
     font-weight: 800;
     letter-spacing: -0.3px;
-    color: var(--text);
     display: flex;
     align-items: center;
-    gap: 5px;
-}
-
-.theme-toggle {
-    flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    border: 1px solid var(--border);
-    background: transparent;
-    border-radius: 50%;
-    color: var(--text);
-    font-size: 0.95rem;
-    line-height: 1;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.15s, border-color 0.15s;
-}
-
-.theme-toggle:hover {
-    border-color: var(--accent);
-    background: var(--accent-soft);
 }
 
 .highlight {
     color: var(--accent);
-    font-style: normal;
 }
 
 .pro-badge {
-    font-size: 0.58rem;
+    display: none;
+    margin-left: 6px;
+    font-size: 0.6rem;
     letter-spacing: 0.5px;
     background: var(--accent-soft);
     color: var(--accent);
     padding: 3px 6px;
     border-radius: 6px;
     font-weight: 700;
-    align-self: center;
 }
 
-/* ---------- Instrument tabs (segmented control) ---------- */
-.instrument-tabs {
+.theme-toggle {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+/* ---------- Segmented controls (instrument, dot labels) ---------- */
+.instrument-tabs,
+.label-switch {
     display: flex;
-    gap: 4px;
-    background: var(--surface-2);
+    gap: 2px;
     padding: 3px;
+    background: var(--surface-2);
     border-radius: var(--radius-sm);
 }
 
-.tab-btn {
-    flex: 1;
-    padding: 7px 12px;
-    background: transparent;
-    border: none;
+.tab-btn,
+.label-btn {
     border-radius: 8px;
     color: var(--text-muted);
-    font-size: 0.88rem;
     font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+    white-space: nowrap;
 }
 
-.tab-btn:hover {
-    color: var(--text);
+.tab-btn {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 0.88rem;
 }
 
-.tab-btn.active {
+.label-btn {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+}
+
+.tab-btn.active,
+.label-btn.active {
     background: var(--surface);
     color: var(--accent);
-    box-shadow: 0 1px 2px rgba(20, 30, 50, 0.12);
-}
-
-.tab-icon {
-    font-size: 1em;
+    box-shadow: 0 1px 2px rgba(20, 30, 50, 0.14);
 }
 
 /* ---------- Result card: chord info + fretboard + positions ---------- */
 .result-card {
-    background: var(--board);
-    border: 1px solid var(--board-border);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px 16px 12px;
+    padding: 12px;
 }
 
 .result-head {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 4px;
+    gap: 8px;
 }
 
 .chord-title {
     min-width: 0;
-    text-align: left;
+}
+
+/* Fixed single-line rows: nothing below moves when the capo or chord changes */
+.chord-name-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
 }
 
 #chord-name-display {
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     font-weight: 800;
-    color: var(--text);
     letter-spacing: -0.3px;
     line-height: 1.2;
 }
 
 .chord-sounding {
-    display: inline-block;
-    margin-top: 4px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--accent);
-    background: var(--accent-soft);
-    padding: 2px 8px;
-    border-radius: 6px;
-}
-
-.chord-sounding[hidden] {
-    display: none;
 }
 
 .chord-notes {
-    margin-top: 4px;
+    margin-top: 2px;
     font-size: 0.85rem;
+    line-height: 1.3;
     color: var(--text-muted);
     font-weight: 500;
-    letter-spacing: 0.4px;
+    word-spacing: 0.15em;
+    white-space: nowrap;
 }
 
 /* Play button */
 .play-button {
     flex-shrink: 0;
+    height: 44px;
+    padding: 0 16px;
     background: var(--accent);
-    border: none;
-    border-radius: 50px;
-    padding: 9px 16px;
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 700;
     color: var(--on-accent);
+    border-radius: 22px;
+    font-size: 0.9rem;
+    font-weight: 700;
     display: flex;
     align-items: center;
     gap: 7px;
-    transition: background 0.15s, transform 0.1s;
-}
-
-.play-button:hover {
-    background: var(--accent-hover);
 }
 
 .play-button:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
 }
 
 .play-button:disabled {
@@ -299,25 +280,43 @@ header h1 {
 }
 
 /* ---------- Fretboard ---------- */
-.fretboard-glass {
+.board-row {
     display: flex;
-    justify-content: center;
     align-items: center;
-    width: 100%;
-    padding: 8px 0 4px;
-    overflow: visible;
+    flex: 1;
+    gap: 2px;
+    margin: 6px 0;
 }
 
+.pos-nav-btn {
+    flex-shrink: 0;
+    width: 44px;
+    height: 72px;
+    border-radius: 12px;
+    color: var(--accent);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.pos-nav-btn.is-hidden {
+    visibility: hidden;
+}
+
+.fretboard-glass {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Shrinks with the screen height so the pickers stay visible below it */
 svg#fretboard {
-    width: 100%;
-    max-width: 250px;
-    height: auto;
     display: block;
-    overflow: visible;
+    width: 100%;
+    height: 36vh;
+    height: clamp(180px, 36dvh, 270px);
 }
 
 #nut {
-    rx: 3;
     fill: var(--nut);
 }
 
@@ -329,7 +328,6 @@ svg#fretboard {
 
 .string {
     stroke: var(--string-line);
-    stroke-width: 1.6;
 }
 
 .fret-num {
@@ -344,17 +342,21 @@ svg#fretboard {
 
 .finger-dot.filled {
     fill: var(--dot-fill);
-    stroke: none;
 }
 
 .finger-dot.root {
     fill: var(--dot-root);
-    stroke: none;
 }
 
+/* Blue always means "root": other open strings use the neutral dot color */
 .finger-dot.open {
     fill: none;
-    stroke: var(--accent);
+    stroke: var(--dot-fill);
+    stroke-width: 1.5;
+}
+
+.finger-dot.open.root {
+    stroke: var(--dot-root);
     stroke-width: 2;
 }
 
@@ -364,79 +366,44 @@ svg#fretboard {
     font-weight: 700;
 }
 
-.finger-num-text {
-    fill: var(--on-dot);
-    font-size: 11px;
-    font-weight: 700;
-    pointer-events: none;
-}
-
+.finger-num-text,
 .note-name-text {
     fill: var(--on-dot);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 700;
     pointer-events: none;
 }
 
-/* Open-string labels sit in a small r=7 circle; the class rule above would
-   override the 8px set on the element, letting "D#"/"G#" spill over the ring */
 .note-name-text.open {
-    fill: var(--accent);
-    font-size: 8px;
+    fill: var(--text);
+    font-size: 10px;
     letter-spacing: -0.3px;
 }
 
-/* ---------- Position navigation ---------- */
-.position-nav {
+.note-name-text.open.root {
+    fill: var(--dot-root);
+}
+
+.result-foot {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 4px;
-}
-
-.pos-nav-btn {
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--accent);
-    font-size: 1.25rem;
-    font-weight: 700;
-    border-radius: 50%;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-}
-
-.pos-nav-btn:hover:not(:disabled) {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-}
-
-.pos-nav-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 #position-label {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     color: var(--text-muted);
     font-weight: 600;
-    min-width: 72px;
-    display: inline-block;
-    text-align: center;
 }
 
 /* ---------- Pickers (root / chord type) ---------- */
 .picker-label {
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
     color: var(--text-muted);
-    margin: 0 0 6px 2px;
+    margin: 0 0 4px 2px;
 }
 
 /* One panel per picker; buttons are flat inside it so the grid reads as a
@@ -454,215 +421,84 @@ svg#fretboard {
 .root-btn,
 .type-btn {
     min-width: 0;
-    height: 34px;
-    padding: 0 2px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 7px;
+    height: 40px;
+    border-radius: 8px;
     font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     white-space: nowrap;
 }
 
 .root-btn {
-    color: var(--text);
-    font-size: 0.9rem;
+    font-size: 1rem;
 }
 
 .type-btn {
-    color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
 }
 
-.root-btn:hover,
-.type-btn:hover {
-    color: var(--text);
-    background: var(--surface);
-}
-
-.root-btn.active {
+.root-btn.active,
+.type-btn.active {
     background: var(--accent);
     color: var(--on-accent);
-    border-color: var(--accent);
 }
 
-.type-btn.active {
-    background: var(--surface);
-    color: var(--accent);
-    border-color: var(--accent);
-}
-
-/* ---------- Options (collapsible) ---------- */
-.options-panel {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-}
-
-.options-panel summary {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 14px;
-    cursor: pointer;
-    list-style: none;
-    border-radius: var(--radius-sm);
-    user-select: none;
-}
-
-.options-panel summary::-webkit-details-marker {
-    display: none;
-}
-
-.options-title {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text);
-}
-
-.options-summary {
-    flex: 1;
-    min-width: 0;
-    text-align: right;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.options-chevron {
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid var(--text-muted);
-    border-bottom: 2px solid var(--text-muted);
-    transform: rotate(45deg) translate(-2px, -2px);
-    transition: transform 0.2s;
-    flex-shrink: 0;
-}
-
-.options-panel[open] .options-chevron {
-    transform: rotate(-135deg) translate(-2px, -2px);
-}
-
+/* ---------- Playing options ---------- */
 .options-bar {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--border);
-    padding: 4px 14px;
-}
-
-.option-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    min-height: 44px;
 }
 
-.option-item + .option-item {
-    border-top: 1px solid var(--border);
-}
-
-.option-label {
-    font-size: 0.85rem;
-    color: var(--text);
-    font-weight: 500;
-    cursor: default;
-}
-
-label.option-label {
-    cursor: pointer;
-}
-
-/* Capo control */
 .capo-control {
     display: flex;
     align-items: center;
-    gap: 2px;
-    background: var(--surface-2);
-    border-radius: 8px;
-    padding: 2px;
+}
+
+.option-label {
+    margin: 0 4px 0 2px;
+    font-size: 0.88rem;
+    font-weight: 600;
 }
 
 .capo-btn {
-    width: 28px;
-    height: 28px;
-    border: none;
-    background: transparent;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
     color: var(--accent);
-    font-size: 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-    border-radius: 6px;
-    transition: background 0.15s;
+    font-size: 1.4rem;
+    font-weight: 600;
     line-height: 1;
 }
 
-.capo-btn:hover {
-    background: var(--accent-soft);
+.capo-btn[aria-disabled="true"] {
+    opacity: 0.35;
+    cursor: default;
 }
 
 .capo-value {
-    width: 24px;
+    min-width: 24px;
     text-align: center;
+    font-size: 1.05rem;
     font-weight: 700;
-    color: var(--text);
-    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Toggle switch */
-.toggle-switch {
-    position: relative;
-    width: 42px;
-    height: 24px;
-    cursor: pointer;
-    flex-shrink: 0;
+.lefty-toggle {
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 
-.toggle-switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-.toggle-slider {
-    position: absolute;
-    inset: 0;
-    background: var(--border-strong);
-    border-radius: 24px;
-    transition: background 0.2s;
-}
-
-.toggle-slider:before {
-    content: "";
-    position: absolute;
-    height: 18px;
-    width: 18px;
-    left: 3px;
-    bottom: 3px;
-    background: #ffffff;
-    border-radius: 50%;
-    transition: transform 0.2s;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-.toggle-switch input:checked + .toggle-slider {
+.lefty-toggle.active {
     background: var(--accent);
-}
-
-.toggle-switch input:checked + .toggle-slider:before {
-    transform: translateX(18px);
+    border-color: var(--accent);
+    color: var(--on-accent);
 }
 
 /* ---------- Related chords ---------- */
-.related-chords h3 {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin: 0 0 6px 2px;
-    font-weight: 700;
-}
-
 .related-grid {
     display: flex;
     flex-wrap: wrap;
@@ -671,53 +507,143 @@ label.option-label {
 
 .related-chord-btn {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 6px;
-    padding: 7px 12px;
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--text);
-    font-size: 0.85rem;
+    height: 40px;
+    padding: 0 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    font-size: 0.9rem;
     font-weight: 700;
-    cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-
-.related-chord-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: var(--accent-soft);
 }
 
 .related-chord-btn .chord-label {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
     font-weight: 500;
 }
 
-/* ---------- Mobile ---------- */
-@media (max-width: 480px) {
-    body {
-        padding: 12px 12px 32px;
+/* ---------- Hover (mouse only: on touch screens hover sticks after a tap) ---------- */
+@media (hover: hover) {
+    .theme-toggle:hover,
+    .pos-nav-btn:hover,
+    .related-chord-btn:hover,
+    .lefty-toggle:not(.active):hover,
+    .capo-btn:not([aria-disabled="true"]):hover {
+        background: var(--accent-soft);
     }
 
-    /* Drop the outer card on phones: one less box around everything */
-    .container {
-        padding: 4px 4px 0;
-        background: transparent;
-        border: none;
-        box-shadow: none;
-        border-radius: 0;
-        gap: 14px;
-    }
-
-    .result-card {
+    .root-btn:not(.active):hover,
+    .type-btn:not(.active):hover {
         background: var(--surface);
     }
 
+    .tab-btn:not(.active):hover,
+    .label-btn:not(.active):hover {
+        color: var(--text);
+    }
+
+    .play-button:hover:not(:disabled) {
+        background: var(--accent-hover);
+    }
+}
+
+/* ---------- Very narrow phones ---------- */
+@media (max-width: 359px) {
+    body {
+        padding-inline: 10px;
+    }
+
+    header h1 {
+        font-size: 0.85rem;
+    }
+
+    .tab-btn {
+        padding: 0 9px;
+        font-size: 0.82rem;
+    }
+
     #chord-name-display {
-        font-size: 1.45rem;
+        font-size: 1.3rem;
+    }
+
+    .chord-notes {
+        font-size: 0.8rem;
+        word-spacing: 0;
+    }
+
+    .play-button {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .play-text {
+        display: none;
+    }
+
+    .type-btn {
+        font-size: 0.8rem;
+    }
+}
+
+/* ---------- Short phones (e.g. browser bars visible): keep both pickers on screen ---------- */
+@media (max-width: 639px) and (max-height: 660px) {
+    .picker .picker-label {
+        display: none;
+    }
+
+    .result-card {
+        padding-block: 8px;
+    }
+
+    .board-row {
+        margin: 2px 0;
+    }
+}
+
+/* ---------- Landscape phones, tablets, desktop: two columns ---------- */
+@media (min-width: 640px) {
+    .container {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 20px;
+        max-width: 880px;
+    }
+
+    header {
+        grid-column: 1 / -1;
+    }
+
+    .pro-badge {
+        display: inline-block;
+    }
+
+    svg#fretboard {
+        height: 52vh;
+        height: clamp(190px, 52dvh, 380px);
+    }
+}
+
+@media (min-width: 640px) and (min-height: 560px) {
+    body {
+        padding: 28px 24px 40px;
+    }
+
+    header h1 {
+        font-size: 1.25rem;
+    }
+
+    .result-card {
+        padding: 18px;
+    }
+
+    .controls {
+        gap: 18px;
+    }
+
+    .root-btn,
+    .type-btn {
+        height: 46px;
     }
 }
 
