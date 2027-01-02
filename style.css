@@ -1,36 +1,32 @@
 /* =========================================================
-   Chord Finder — clean light/dark theme (calm blue accent)
+   Chord Finder — FAITHS 홈과 같은 느낌(흰 바탕, 남색 글자, 분홍 포인트)
    ========================================================= */
 :root {
     color-scheme: light;
-
-    /* Light theme (default) */
-    --bg: #f4f6f9;
+    --bg: #ffffff;
     --surface: #ffffff;
-    --surface-2: #eef1f5;
-    --border: #e2e6ec;
-    --border-strong: #d2d8e0;
-
-    --text: #1d232b;
-    --text-muted: #596273;
-
-    --accent: #2f64c4;          /* calm blue */
-    --accent-hover: #2653a8;
-    --accent-soft: rgba(47, 100, 196, 0.12);
+    --surface-2: #f5f6f9;
+    --border: rgba(31, 59, 104, 0.1);
+    --border-strong: rgba(31, 59, 104, 0.16);
+    --panel: linear-gradient(100deg, #e9f4fe 0%, #eff1fe 48%, #f7eefd 100%);
+    --banner: linear-gradient(100deg, #5b7fc4 0%, #a667ae 48%, #f5508c 100%);
+    --text: #16181d;
+    --text-muted: #6f7480;
+    --accent: #1f3b68;
+    --accent-hover: #2b4d84;
+    --accent-soft: rgba(31, 59, 104, 0.08);
     --on-accent: #ffffff;
-
-    /* Fretboard */
-    --fret-line: #c2c9d4;
-    --string-line: #aeb6c2;
-    --nut: #9aa3b2;
-    --marker: rgba(0, 0, 0, 0.06);
-
-    --dot-fill: #3a4150;        /* normal finger dot */
-    --dot-root: var(--accent);  /* root note dot */
+    --point: #fc4f8c;
+    --on-point: #ffffff;
+    --fret-line: #c3cadb;
+    --string-line: #a9b2c6;
+    --nut: #8a96b0;
+    --marker: rgba(31, 59, 104, 0.09);
+    --dot-fill: #1f3b68;
+    --dot-root: var(--point);
     --on-dot: #ffffff;
-
-    --radius: 16px;
-    --radius-sm: 10px;
+    --radius: 22px;
+    --radius-sm: 16px;
 }
 
 /* Dark theme — applied when the resolved theme is dark.
@@ -39,30 +35,28 @@
    correct palette is in place from the start with no flash. */
 :root[data-theme="dark"] {
     color-scheme: dark;
-
-    --bg: #0f1218;
-    --surface: #171b22;
-    --surface-2: #1f242e;
-    --border: #2a3039;
-    --border-strong: #353c47;
-
-    --text: #e7eaef;
-    --text-muted: #9aa3b2;
-
-    --accent: #5b8def;
-    --accent-hover: #74a0f3;
-    --accent-soft: rgba(91, 141, 239, 0.16);
-    --on-accent: #0f1218;
-
-    --fret-line: #3c434f;
-    --string-line: #4a5260;
-    --nut: #5a6473;
-    --marker: rgba(255, 255, 255, 0.06);
-
-    --dot-fill: #cdd4df;
-    --dot-root: var(--accent);
-    --on-dot: #11151c;
-
+    --bg: #12141a;
+    --surface: #2c3140;
+    --surface-2: #1e222c;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --panel: linear-gradient(100deg, #1a2431 0%, #1f2133 48%, #291f32 100%);
+    --banner: linear-gradient(100deg, #3f5c96 0%, #804d88 48%, #c13e6e 100%);
+    --text: #eceef3;
+    --text-muted: #a0a6b4;
+    --accent: #b9cdf2;
+    --accent-hover: #cfdcf6;
+    --accent-soft: rgba(185, 205, 242, 0.14);
+    --on-accent: #16203a;
+    --point: #fc4f8c;
+    --on-point: #ffffff;
+    --fret-line: #454d60;
+    --string-line: #5a647a;
+    --nut: #76819a;
+    --marker: rgba(255, 255, 255, 0.07);
+    --dot-fill: #c9d5ec;
+    --dot-root: var(--point);
+    --on-dot: #16203a;
 }
 
 * {
@@ -124,41 +118,52 @@ header {
     display: flex;
     align-items: center;
     gap: 8px;
+    padding: 10px 10px 10px 18px;
+    border-radius: 16px;
+    background: var(--banner);
+    color: #ffffff;
 }
 
 header h1 {
     margin-right: auto;
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: -0.3px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     display: flex;
     align-items: center;
+    white-space: nowrap;
 }
 
 .highlight {
-    color: var(--accent);
+    margin-left: 0.28em;
+    font-weight: 300;
 }
 
 .pro-badge {
     display: none;
-    margin-left: 6px;
+    margin-left: 8px;
     font-size: 0.6rem;
     letter-spacing: 0.5px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    padding: 3px 6px;
-    border-radius: 6px;
-    font-weight: 700;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 3px 7px;
+    border-radius: 999px;
+    font-weight: 600;
 }
 
 .theme-toggle {
     flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--border);
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
-    font-size: 0.95rem;
-    line-height: 1;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.theme-toggle svg {
+    width: 19px;
+    height: 19px;
 }
 
 /* ---------- Segmented controls (instrument, dot labels) ---------- */
@@ -167,35 +172,50 @@ header h1 {
     display: flex;
     gap: 2px;
     padding: 3px;
-    background: var(--surface-2);
-    border-radius: var(--radius-sm);
+    border-radius: 999px;
+}
+
+.instrument-tabs {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.label-switch {
+    background: rgba(31, 59, 104, 0.07);
+}
+
+:root[data-theme="dark"] .label-switch {
+    background: rgba(255, 255, 255, 0.07);
 }
 
 .tab-btn,
 .label-btn {
-    border-radius: 8px;
+    border-radius: 999px;
     color: var(--text-muted);
     font-weight: 600;
     white-space: nowrap;
 }
 
 .tab-btn {
-    height: 36px;
+    color: #ffffff;
+    height: 32px;
     padding: 0 12px;
     font-size: 0.88rem;
 }
 
 .label-btn {
-    height: 34px;
-    padding: 0 12px;
+    height: 32px;
+    padding: 0 13px;
     font-size: 0.8rem;
 }
 
-.tab-btn.active,
+.tab-btn.active {
+    background: #ffffff;
+    color: #1f3b68;
+}
+
 .label-btn.active {
     background: var(--surface);
     color: var(--accent);
-    box-shadow: 0 1px 2px rgba(20, 30, 50, 0.14);
 }
 
 /* ---------- Result card: chord info + fretboard + positions ---------- */
@@ -203,10 +223,9 @@ header h1 {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--panel);
     border-radius: var(--radius);
-    padding: 12px;
+    padding: 14px;
 }
 
 .result-head {
@@ -230,15 +249,15 @@ header h1 {
 
 #chord-name-display {
     font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.3px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1.2;
 }
 
 .chord-sounding {
     font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--accent);
+    font-weight: 600;
+    color: var(--point);
 }
 
 .chord-notes {
@@ -258,9 +277,9 @@ header h1 {
     padding: 0 16px;
     background: var(--accent);
     color: var(--on-accent);
-    border-radius: 22px;
+    border-radius: 999px;
     font-size: 0.9rem;
-    font-weight: 700;
+    font-weight: 600;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -290,13 +309,41 @@ header h1 {
 
 .pos-nav-btn {
     flex-shrink: 0;
+    position: relative;
     width: 44px;
     height: 72px;
-    border-radius: 12px;
     color: var(--accent);
-    font-size: 2rem;
-    font-weight: 500;
-    line-height: 1;
+    font-size: 0;
+}
+
+/* FAITHS 카드의 화살표처럼: 얇은 테두리 네모 안에 가는 꺾쇠 (누르는 범위는 44x72 그대로) */
+.pos-nav-btn::before {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 1.2px solid currentColor;
+    border-radius: 11px;
+    opacity: 0.55;
+}
+
+.pos-nav-btn::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -6px;
+    border: solid currentColor;
+    border-width: 1.6px 1.6px 0 0;
+    transform: rotate(45deg);
+}
+
+#prev-pos-btn::after {
+    margin-left: -2px;
+    transform: rotate(-135deg);
 }
 
 .pos-nav-btn.is-hidden {
@@ -348,7 +395,7 @@ svg#fretboard {
     fill: var(--dot-root);
 }
 
-/* Blue always means "root": other open strings use the neutral dot color */
+/* Pink always means "root": other open strings use the neutral dot color */
 .finger-dot.open {
     fill: none;
     stroke: var(--dot-fill);
@@ -399,11 +446,11 @@ svg#fretboard {
 
 /* ---------- Pickers (root / chord type) ---------- */
 .picker-label {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.2;
     color: var(--text-muted);
-    margin: 0 0 4px 2px;
+    margin: 0 0 6px 4px;
 }
 
 /* One panel per picker; buttons are flat inside it so the grid reads as a
@@ -414,7 +461,7 @@ svg#fretboard {
     grid-template-columns: repeat(6, 1fr);
     gap: 2px;
     background: var(--surface-2);
-    padding: 3px;
+    padding: 4px;
     border-radius: var(--radius-sm);
 }
 
@@ -422,7 +469,8 @@ svg#fretboard {
 .type-btn {
     min-width: 0;
     height: 40px;
-    border-radius: 8px;
+    border-radius: 999px;
+    color: var(--accent);
     font-weight: 600;
     white-space: nowrap;
 }
@@ -437,8 +485,8 @@ svg#fretboard {
 
 .root-btn.active,
 .type-btn.active {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--point);
+    color: var(--on-point);
 }
 
 /* ---------- Playing options ---------- */
@@ -485,17 +533,17 @@ svg#fretboard {
 
 .lefty-toggle {
     height: 40px;
-    padding: 0 14px;
-    border: 1px solid var(--border-strong);
-    border-radius: 20px;
+    padding: 0 16px;
+    background: var(--surface-2);
+    color: var(--accent);
+    border-radius: 999px;
     font-size: 0.85rem;
     font-weight: 600;
 }
 
 .lefty-toggle.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
+    background: var(--point);
+    color: var(--on-point);
 }
 
 /* ---------- Related chords ---------- */
@@ -510,11 +558,12 @@ svg#fretboard {
     align-items: center;
     gap: 6px;
     height: 40px;
-    padding: 0 13px;
-    border: 1px solid var(--border-strong);
-    border-radius: 20px;
+    padding: 0 15px;
+    background: var(--surface-2);
+    color: var(--accent);
+    border-radius: 999px;
     font-size: 0.9rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .related-chord-btn .chord-label {
@@ -525,8 +574,14 @@ svg#fretboard {
 
 /* ---------- Hover (mouse only: on touch screens hover sticks after a tap) ---------- */
 @media (hover: hover) {
-    .theme-toggle:hover,
-    .pos-nav-btn:hover,
+    .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.32);
+    }
+
+    .pos-nav-btn:hover::before {
+        opacity: 1;
+    }
+
     .related-chord-btn:hover,
     .lefty-toggle:not(.active):hover,
     .capo-btn:not([aria-disabled="true"]):hover {
@@ -538,7 +593,6 @@ svg#fretboard {
         background: var(--surface);
     }
 
-    .tab-btn:not(.active):hover,
     .label-btn:not(.active):hover {
         color: var(--text);
     }
@@ -555,7 +609,12 @@ svg#fretboard {
     }
 
     header h1 {
-        font-size: 0.85rem;
+        font-size: 0.9rem;
+    }
+
+    header {
+        padding-left: 12px;
+        gap: 6px;
     }
 
     .tab-btn {
@@ -612,6 +671,7 @@ svg#fretboard {
 
     header {
         grid-column: 1 / -1;
+        padding: 14px 16px 14px 24px;
     }
 
     .pro-badge {
