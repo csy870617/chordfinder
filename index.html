@@ -22,18 +22,18 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
     <div class="container">
         <header>
-            <h1>CHORD<span class="highlight">FINDER</span><span class="pro-badge">PRO</span></h1>
+            <h1>Chord<span class="highlight">Finder</span><span class="pro-badge">PRO</span></h1>
             <div class="instrument-tabs" role="group" aria-label="악기">
                 <button class="tab-btn active" type="button" data-instrument="guitar" aria-pressed="true">기타</button>
                 <button class="tab-btn" type="button" data-instrument="ukulele" aria-pressed="false">우쿨렐레</button>
             </div>
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="테마 전환">🌗</button>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="테마 전환"></button>
         </header>
 
         <!-- 결과: 코드 정보 + 프렛보드 + 포지션 -->
@@ -47,7 +47,7 @@
                     <p id="chord-notes" class="chord-notes">C E G</p>
                 </div>
                 <button id="play-btn" class="play-button" type="button" aria-label="코드 스트럼 재생">
-                    <span class="play-icon" aria-hidden="true">▶</span>
+                    <svg class="play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>
                     <span class="play-text">재생</span>
                 </button>
             </div>
@@ -136,6 +136,6 @@
     </div>
 
     <script src="chords.js?v=3"></script>
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=4"></script>
 </body>
 </html>
